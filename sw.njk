@@ -4,7 +4,7 @@
   eleventyExcludeFromCollections: true,
 }
 ---
-// Service worker — offline support for the Electromagnetics Vol. 1 site.
+// Service worker — offline support for the {{ site.title | safe }} site.
 // Emitted by sw.njk so URLs carry the deployment's path prefix and the cache
 // version tracks the build (see _data/build.js).
 //
@@ -12,39 +12,66 @@
 //  - install: precache the app shell (viewer CSS/JS, MathJax core, TOC)
 //  - navigations / HTML (incl. the viewer's SPA page fetches): network-first,
 //    falling back to cache when offline
-//  - figures/, MathJax fonts: cache-first (content-stable files)
+//  - media/, cover/, figures/, MathJax fonts: cache-first (content-stable files)
 //  - everything else same-scope: stale-while-revalidate
 
 const VERSION = '{{ build.time }}';
 const PREFIX = '{{ "/" | url | trimSlash }}'; // '' when root-hosted (Vercel)
 const SCOPE = `qp:${self.registration.scope}:`;
 const PRECACHE = `${SCOPE}precache-${VERSION}`;
+// Versioned with the build so activate can drop the previous runtime cache
+// (visited HTML/media would otherwise accumulate unboundedly in runtime-v1).
 const RUNTIME = `${SCOPE}runtime-${VERSION}`;
 
-const PRECACHE_URLS = [
+// Without these the site cannot render offline at all, so a failure here is
+// worth failing the install for (the browser retries on the next navigation).
+const CRITICAL_URLS = [
   `${PREFIX}/`,
   `${PREFIX}/SUMMARY.html`,
-  `${PREFIX}/manifest.webmanifest`,
+  `${PREFIX}/offline.html`,
   `${PREFIX}/assets/css/theme.css`,
   `${PREFIX}/assets/css/book.css`,
-  `${PREFIX}/assets/css/print.css`,
-  `${PREFIX}/assets/js/math-config.js`,
   `${PREFIX}/assets/js/book-config.js`,
-  `${PREFIX}/assets/js/util.js`,
   `${PREFIX}/assets/js/icons.js`,
   `${PREFIX}/assets/js/book-viewer.js`,
+{%- if catalog.family == 'latex' %}
+  `${PREFIX}/assets/js/util.js`,
+{%- endif %}
+];
+
+// Nice to have offline, but each is individually recoverable: math falls back
+// to unrendered source, search to "still loading", and the runtime handlers
+// cache all of them on first use anyway. Fetched one by one so a single 404 or
+// flaky response cannot reject the whole install and leave the reader with no
+// service worker at all (cache.addAll is atomic).
+const OPTIONAL_URLS = [
+  `${PREFIX}/manifest.webmanifest`,
+  `${PREFIX}/assets/css/print.css`,
+{%- for src in site.mathScripts %}
+  `${PREFIX}{{ src }}`,
+{%- endfor %}
+  `${PREFIX}/assets/js/math-config.js`,
   `${PREFIX}/assets/js/search.js`,
   `${PREFIX}/assets/js/search-ui.js`,
   `${PREFIX}/assets/js/vendor/minisearch.js`,
-  `${PREFIX}/assets/js/mathjax/tex-chtml.js`,
+  `${PREFIX}/assets/js/mathjax/{{ 'tex' if catalog.family == 'latex' else 'mml' }}-chtml.js`,
   `${PREFIX}/assets/js/mathjax/fonts/mathjax-newcm-font/chtml.js`,
 ];
+
+// search_index.json is deliberately absent: it is ~2 MB and only needed once
+// the reader actually searches, at which point search.js fetches it and the
+// stale-while-revalidate handler caches it.
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches
       .open(PRECACHE)
-      .then(cache => cache.addAll(PRECACHE_URLS))
+      .then(async cache => {
+        await cache.addAll(CRITICAL_URLS);
+        await Promise.all(
+          OPTIONAL_URLS.map(url => cache.add(url).catch(() => undefined))
+        );
+      })
       .then(() => self.skipWaiting())
   );
 });
@@ -67,9 +94,11 @@ self.addEventListener('activate', event => {
 const isHtml = (request, url) =>
   request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
 
-// Files whose contents never change for a given URL (figure SVGs converted
-// from the distro EPS files, MathJax woff2/dynamic-range files).
+// Files whose contents never change for a given URL (OpenStax figures, volume
+// covers, MathJax woff2/dynamic-range files).
 const isImmutable = url =>
+  url.pathname.startsWith(`${PREFIX}/media/`) ||
+  url.pathname.startsWith(`${PREFIX}/cover/`) ||
   url.pathname.startsWith(`${PREFIX}/figures/`) ||
   url.pathname.startsWith(`${PREFIX}/assets/js/mathjax/fonts/`);
 
@@ -77,11 +106,17 @@ async function networkFirst(request) {
   const cache = await caches.open(RUNTIME);
   try {
     const response = await fetch(request);
-    if (response.ok) cache.put(request, response.clone());
+    if (response.ok) await cache.put(request, response.clone());
     return response;
   } catch {
     const cached = (await (await caches.open(RUNTIME)).match(request)) || (await (await caches.open(PRECACHE)).match(request));
     if (cached) return cached;
+    // Navigations to a never-visited page get the precached offline page
+    // instead of a browser error.
+    if (request.mode === 'navigate') {
+      const offline = await (await caches.open(PRECACHE)).match(`${PREFIX}/offline.html`);
+      if (offline) return offline;
+    }
     throw new Error(`offline and not cached: ${request.url}`);
   }
 }
@@ -92,7 +127,7 @@ async function cacheFirst(request) {
   const response = await fetch(request);
   if (response.ok) {
     const cache = await caches.open(RUNTIME);
-    cache.put(request, response.clone());
+    await cache.put(request, response.clone());
   }
   return response;
 }

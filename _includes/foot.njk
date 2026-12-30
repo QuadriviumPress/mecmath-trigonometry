@@ -1,10 +1,11 @@
 <hr />
 <footer>
   <em>{{ site.title }}</em> by
-  <a href="{{ site.sourceUrl }}" target="_blank" rel="noopener">{{ site.author }}</a>, licensed under
-  <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license" target="_blank"
-    >Creative Commons Attribution-ShareAlike 4.0 International</a
-  >.
+  <a href="{{ site.sourceUrl }}" target="_blank" rel="noopener">{{ site.author }}</a>
+  {%- if site.libreTextsUrl %}
+  (<a href="{{ site.libreTextsUrl }}" target="_blank" rel="noopener">LibreTexts</a>){% endif %}, licensed under
+  {% if site.licenseUrl.includes('gnu.org') %}the{% endif %}
+  <a href="{{ site.licenseUrl }}" rel="license" target="_blank">{{ site.licenseLabel }}</a>.
 </footer>
 
 <script>

@@ -1,14 +1,22 @@
 // site.js — site metadata for Nunjucks templates.
+import { book } from '@quadriviumpress/eleventy-tools/book.js';
+import config from '../lib/config.js';
+
 export default {
-  title: 'Trigonometry',
-  tagline: 'An Open Textbook (Michael Corral)',
-  description:
-    'Trigonometry by Michael Corral is an open textbook covering right triangle ' +
-    'trigonometry, general triangles, identities, radian measure, graphing and ' +
-    'inverse functions, and additional topics.',
+  title: config.bookTitle,
+  tagline: config.tagline,
+  description: config.description,
+  keywords: config.keywords,
+  themeColor: '#005587',
   author: 'Michael Corral',
-  url: 'https://quadriviumpress.github.io',
-  baseUrl: 'https://quadriviumpress.github.io/mecmath-trigonometry',
-  repositoryUrl: 'https://github.com/QuadriviumPress/mecmath-trigonometry',
-  sourceUrl: 'https://www.mecmath.net/trig/',
+  url: book.origin,
+  baseUrl: book.baseUrl,
+  repositoryUrl: book.repositoryUrl,
+  sourceUrl: config.sourceUrl,
+  sourceLabel: config.sourceLabel,
+  libreTextsUrl: config.libreTextsUrl,
+  libreTextsLabel: config.libreTextsLabel,
+  license: config.license,
+  licenseUrl: config.licenseUrl,
+  licenseLabel: config.licenseLabel,
 };

@@ -1,6 +1,6 @@
 ---js
 {
-  permalink: "manifest.webmanifest",
+  permalink: 'manifest.webmanifest',
   eleventyExcludeFromCollections: true,
 }
 ---
@@ -12,7 +12,7 @@
   "scope": "{{ '/' | url }}",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#005587",
+  "theme_color": "{{ site.themeColor }}",
   "icons": [
     {
       "src": "{{ '/assets/icons/icon-192.png' | url }}",

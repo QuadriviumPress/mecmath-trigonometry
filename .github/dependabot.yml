@@ -1,5 +1,5 @@
 # Canonical Dependabot config for a Node-based QuadriviumPress book repo
-# (MyST, Eleventy). Copy to .github/dependabot.yml in the member repo.
+# (MyST, Eleventy). Bindery manages this copy.
 version: 2
 updates:
   - package-ecosystem: npm

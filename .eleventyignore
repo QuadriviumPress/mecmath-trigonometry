@@ -1,11 +1,18 @@
-oem-v1_distro-FINAL
+# LaTeX and CNXML sources are read by _data/book.js rather than by Eleventy.
+source
+tex
+trench-distro
+oem-v*_distro-FINAL
+mecmath-*
 lib
 scripts
+test
+vendor
 generated
 assets
 _site
 pdf-output
-README.md
+*.md
 LICENSE
 
 .bindery

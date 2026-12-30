@@ -12,15 +12,11 @@
   "scripts": {
     "prebuild": "node scripts/convert-figures.js",
     "build": "eleventy",
-    "postbuild": "node scripts/build-index.js",
     "serve": "eleventy --serve --port=4000",
     "verify": "node scripts/verify-build.js",
     "verify:math": "node scripts/check-math.js",
     "clean": "rm -rf _site generated/figures",
-    "generate:pdf": "node scripts/generate-pdf-parallel.js",
     "update:vendor": "npm run update:mathjax && npm run update:minisearch",
-    "book:pdf": "node node_modules/@quadriviumpress/eleventy-tools/pdf.js mecmath-trigonometry",
-    "book:release": "npm run book:check && npm run book:pdf && npm run book:check && node node_modules/@quadriviumpress/eleventy-tools/pdf.js mecmath-trigonometry --verify",
     "book:assets": "npm run update:vendor --if-present",
     "book:build": "npm run book:assets && npm run build",
     "book:check": "npm run book:audit && npm run book:build && npm run book:verify",
@@ -29,22 +25,24 @@
     "update:minisearch": "node node_modules/@quadriviumpress/eleventy-tools/vendor.js minisearch",
     "book:serve": "npm run book:assets && npm run serve",
     "book:audit": "node .bindery/check.mjs",
-    "book:clean": "node .bindery/clean.mjs"
+    "book:clean": "node .bindery/clean.mjs",
+    "book:pdf": "node node_modules/@quadriviumpress/eleventy-tools/pdf.js",
+    "postbuild": "node node_modules/@quadriviumpress/eleventy-tools/search.js",
+    "generate:pdf": "node node_modules/@quadriviumpress/eleventy-tools/print.js",
+    "book:release": "npm run book:check && npm run book:pdf && npm run book:check && node node_modules/@quadriviumpress/eleventy-tools/pdf.js --verify"
   },
   "license": "CC-BY-SA-4.0",
   "devDependencies": {
     "@11ty/eleventy": "4.0.0-alpha.13",
     "@playwright/test": "^1.66.1",
-    "chalk": "^6.0.1",
-    "cheerio": "^1.2.0",
-    "glob": "^15.0.9",
-    "mathjax": "^4.1.3",
-    "minisearch": "^7.2.0",
-    "sharp": "^0.35.6",
     "@quadriviumpress/eleventy-reader": "file:.bindery/eleventy-reader.tgz",
     "@quadriviumpress/eleventy-tools": "file:.bindery/eleventy-tools.tgz",
+    "cheerio": "^1.2.0",
     "domhandler": "^5.0.3",
-    "domutils": "4.1.2"
+    "domutils": "4.1.2",
+    "glob": "^15.0.9",
+    "mathjax": "^4.1.3",
+    "minisearch": "^7.2.0"
   },
   "overrides": {
     "cheerio": {

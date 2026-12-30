@@ -6,3 +6,6 @@ assets/pdf/
 assets/js/mathjax/
 assets/js/vendor/
 search_index.json
+
+# Editor backups
+*.tex.bak

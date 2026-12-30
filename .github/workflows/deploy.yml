@@ -20,7 +20,7 @@ jobs:
       - uses: ./.github/actions/eleventy-setup
       - uses: actions/configure-pages@v6
       - name: Install Chromium for PDF generation
-        if: hashFiles('scripts/generate-pdf-parallel.js') != ''
+        if: hashFiles('chapter-print.njk', 'SUMMARY.md') != ''
         run: npx playwright install --with-deps chromium
       - run: npm run book:release
       - uses: actions/upload-pages-artifact@v5

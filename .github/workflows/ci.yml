@@ -28,5 +28,5 @@ jobs:
         run: |
           npm run clean
           npm run build
-          npm run verify -- --base-url /
+          npm run verify
           node scripts/verify-site.mjs
