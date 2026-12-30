@@ -23,11 +23,12 @@
     "book:release": "npm run book:check && npm run book:pdf && npm run book:check && node node_modules/@quadriviumpress/eleventy-tools/pdf.js mecmath-trigonometry --verify",
     "book:assets": "npm run update:vendor --if-present",
     "book:build": "npm run book:assets && npm run build",
-    "book:check": "npm run book:build && npm run book:verify",
+    "book:check": "npm run book:audit && npm run book:build && npm run book:verify",
     "book:verify": "npm run verify && node scripts/verify-site.mjs",
     "update:mathjax": "node node_modules/@quadriviumpress/eleventy-tools/vendor.js tex",
     "update:minisearch": "node node_modules/@quadriviumpress/eleventy-tools/vendor.js minisearch",
-    "book:serve": "npm run book:assets && npm run serve"
+    "book:serve": "npm run book:assets && npm run serve",
+    "book:audit": "node .bindery/check.mjs"
   },
   "license": "CC-BY-SA-4.0",
   "devDependencies": {

@@ -7,6 +7,10 @@ runs:
       with:
         node-version: "26"
         cache: npm
+    - name: Install chapter PDF assembler
+      if: hashFiles('SUMMARY.md') != ''
+      shell: bash
+      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qpdf
     - name: Install figure tools
       if: hashFiles('scripts/convert-figures.js') != ''
       shell: bash
