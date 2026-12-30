@@ -1,61 +1,32 @@
-# CI for pull requests: convert figures, build the Eleventy site, verify.
 name: CI
-
 on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
-
 jobs:
   build:
     name: Build & Verify (Eleventy)
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env:
-      # Vendored fouriernc/fourier/phaistos (see vendor/texmf); avoids texlive-fonts-extra.
-      TEXMFHOME: ${{ github.workspace }}/vendor/texmf
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+      - uses: actions/checkout@v7
         with:
-          node-version: "26"
-          cache: "npm"
-
-      - name: Install TeX + figure toolchain
+          submodules: recursive
+      - uses: ./.github/actions/eleventy-setup
+      - run: npm run lint --if-present
+      - run: npm run test --if-present
+      - run: npm run book:check
+      - name: Verify root hosting
+        if: hashFiles('.gitmodules') != ''
+        env:
+          VERCEL: "1"
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            ghostscript dvisvgm mupdf-tools lmodern \
-            texlive-latex-base texlive-latex-recommended \
-            texlive-fonts-recommended texlive-latex-extra texlive-pictures
-
-      - name: Index vendored TeX fonts
-        run: mktexlsr "$TEXMFHOME"
-
-      - name: Cache converted figures
-        uses: actions/cache@v6
-        with:
-          path: generated/figures
-          key: figures-trig-v1-${{ hashFiles('mecmath-trigonometry/**', 'lib/figures.js', 'vendor/texmf/**') }}
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Copy self-hosted MathJax + MiniSearch bundles
-        run: npm run update:vendor
-
-      - name: Build with Eleventy (figures + search index)
-        run: npm run build
-
-      - name: Verify build
-        run: npm run verify
+          npm run clean
+          npm run build
+          npm run verify -- --base-url /
+          node scripts/verify-site.mjs

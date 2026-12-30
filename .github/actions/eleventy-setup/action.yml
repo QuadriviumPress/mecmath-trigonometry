@@ -1,0 +1,32 @@
+name: Prepare Eleventy
+description: Install the locked book toolchain and restore figure outputs
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: "26"
+        cache: npm
+    - name: Install figure tools
+      if: hashFiles('scripts/convert-figures.js') != ''
+      shell: bash
+      run: |
+        set -eu
+        tools=(ghostscript dvisvgm mupdf-tools texlive-binaries texlive-base)
+        if [[ -d vendor/texmf ]]; then
+          tools+=(lmodern texlive-font-utils texlive-latex-base texlive-latex-recommended
+            texlive-fonts-recommended texlive-latex-extra texlive-pictures texlive-metapost)
+        fi
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends "${tools[@]}"
+        if [[ -d vendor/texmf ]]; then
+          mktexlsr "$GITHUB_WORKSPACE/vendor/texmf"
+          echo "TEXMFHOME=$GITHUB_WORKSPACE/vendor/texmf" >> "$GITHUB_ENV"
+        fi
+    - uses: actions/cache@v6
+      if: hashFiles('scripts/convert-figures.js') != ''
+      with:
+        path: generated/figures
+        key: figures-v4-${{ hashFiles('lib/**', 'scripts/convert-figures.js', 'vendor/texmf/**', 'mecmath-*/**', '**/*.eps', '**/*.EPS') }}
+    - shell: bash
+      run: npm ci

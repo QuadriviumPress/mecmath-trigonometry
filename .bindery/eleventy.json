@@ -1,0 +1,22 @@
+{
+  "files": {
+    ".bindery/README.md": "d1b188170906b12e0d788684076184e211f4d427e41b1601fc27cc92b48efa69",
+    ".bindery/eleventy-reader.tgz": "3a27526b9407d9e34e1ff47cd92e956ecfdeb2c27faffb30f3b4eb03e7fa16f0",
+    ".bindery/eleventy-tools.tgz": "e930a513c7083048e4c6654d5b642d3a118ed5454a4c9d285f6e33acae0b4973",
+    ".github/actions/eleventy-setup/action.yml": "7aebc56c5ae6e35fd72898394042246ecbae8d633f885a5e09a5fecd9d045fb0",
+    ".github/workflows/ci.yml": "a46b08acee51c6f23d00f2b75a1d7fcb9e0974acb465975e812f5f991ae7e94d",
+    ".github/workflows/deploy.yml": "daf58db02e59293545e88e9910bc9e8fdbf69b67b1cfcb63d5b8aae493711757",
+    "scripts/verify-site.mjs": "82104bc166d65cacd55679efe779a32a042427cc1dd297012e4da0e7e5020324"
+  },
+  "scripts": {
+    "book:assets": "npm run update:vendor --if-present",
+    "book:build": "npm run book:assets && npm run build",
+    "book:check": "npm run book:build && npm run book:verify",
+    "book:pdf": "node node_modules/@quadriviumpress/eleventy-tools/pdf.js mecmath-trigonometry",
+    "book:release": "npm run book:check && npm run book:pdf && npm run book:check && node node_modules/@quadriviumpress/eleventy-tools/pdf.js mecmath-trigonometry --verify",
+    "book:serve": "npm run book:assets && npm run serve",
+    "book:verify": "npm run verify && node scripts/verify-site.mjs",
+    "update:mathjax": "node node_modules/@quadriviumpress/eleventy-tools/vendor.js tex",
+    "update:minisearch": "node node_modules/@quadriviumpress/eleventy-tools/vendor.js minisearch"
+  }
+}
