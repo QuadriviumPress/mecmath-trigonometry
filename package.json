@@ -41,6 +41,18 @@
     "minisearch": "^7.2.0",
     "sharp": "^0.35.6",
     "@quadriviumpress/eleventy-reader": "file:.bindery/eleventy-reader.tgz",
-    "@quadriviumpress/eleventy-tools": "file:.bindery/eleventy-tools.tgz"
+    "@quadriviumpress/eleventy-tools": "file:.bindery/eleventy-tools.tgz",
+    "domhandler": "^5.0.3",
+    "domutils": "4.1.2"
+  },
+  "overrides": {
+    "cheerio": {
+      "domutils": "4.1.2",
+      "css-what": "8.1.0",
+      "parse5": "8.1.1",
+      "cheerio-select": {
+        "domutils": "file:./lib/domutils-compat"
+      }
+    }
   }
 }
