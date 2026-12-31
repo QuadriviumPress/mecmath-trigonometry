@@ -17,4 +17,4 @@ Run `npx playwright install chromium` before a release. The release
 generates PDFs from the first build and checks them after the final build.
 
 Run `npm exec -- eleventy-tools --help` to list shared commands.
-Keep the package archives and lockfile together until the npm release is available.
+Commit exact npm pins and lockfile together.

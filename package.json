@@ -35,8 +35,8 @@
   "devDependencies": {
     "@11ty/eleventy": "4.0.0-alpha.13",
     "@playwright/test": "^1.66.1",
-    "@quadriviumpress/eleventy-reader": "file:.bindery/eleventy-reader.tgz",
-    "@quadriviumpress/eleventy-tools": "file:.bindery/eleventy-tools.tgz",
+    "@quadriviumpress/eleventy-reader": "1.3.0",
+    "@quadriviumpress/eleventy-tools": "1.3.0",
     "cheerio": "^1.2.0",
     "domhandler": "^5.0.3",
     "domutils": "4.1.2",
