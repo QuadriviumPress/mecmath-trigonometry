@@ -40,9 +40,9 @@
     "cheerio": "^1.2.0",
     "domhandler": "^5.0.3",
     "domutils": "4.1.2",
-    "glob": "^15.0.9",
+    "glob": "^15.0.18",
     "mathjax": "^4.1.3",
-    "minisearch": "^7.2.0"
+    "minisearch": "^7.3.0"
   },
   "overrides": {
     "cheerio": {
