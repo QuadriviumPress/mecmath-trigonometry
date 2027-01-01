@@ -16,7 +16,7 @@
     "verify": "node scripts/verify-build.js",
     "verify:math": "node scripts/check-math.js",
     "clean": "rm -rf _site generated/figures",
-    "update:vendor": "npm run update:mathjax && npm run update:minisearch",
+    "update:vendor": "eleventy-tools vendor tex && eleventy-tools vendor minisearch",
     "book:assets": "eleventy-tools assets",
     "book:build": "eleventy-tools build",
     "book:check": "eleventy-tools check",
